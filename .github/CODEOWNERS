@@ -1,0 +1,29 @@
+# CODEOWNERS - Define code ownership for pull request reviews
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+* @lead-developer
+
+# Authentication & Access Management (F1)
+/src/app/(auth)/** @auth-team
+/src/lib/auth/** @auth-team
+
+# Assessment Engine (F3)
+/src/lib/assessment/** @assessment-team
+/.skills/** @assessment-team
+
+# Database & Prisma
+/prisma/** @database-team
+
+# Living Grid UI
+/src/components/assessment/living-grid/** @ui-team
+
+# Ontologies
+/ontologies/** @governance-team
+
+# CI/CD & Infrastructure
+/.github/** @devops-team
+/docker/** @devops-team
+
+# Documentation
+/*.md @documentation-team

@@ -1,0 +1,72 @@
+name: Feature Request
+description: Propose a new feature for Data Governance Pulse
+title: "[FEATURE] "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to propose a new feature!
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear and concise description of the feature
+      placeholder: Describe the feature you'd like to see...
+    validations:
+      required: true
+
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User Story
+      description: Describe the feature from a user perspective
+      placeholder: |
+        As a [role],
+        I want [goal],
+        So that [benefit].
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: List the criteria that must be met for this feature to be complete
+      placeholder: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+        - [ ] Criterion 3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: feature-area
+    attributes:
+      label: Feature Area
+      description: Which area of the platform does this feature relate to?
+      options:
+        - F1 - Authentication & Access
+        - F2 - Tenant Onboarding
+        - F3 - Assessment Engine
+        - F4 - Survey & Panelist
+        - F5 - Document Management
+        - F6 - Scoring & Analytics
+        - F7 - Collaboration
+        - F8 - Living Grid UI
+        - F9 - Reports & Exports
+        - F10 - Progress Tracking
+        - F11 - DGO Copilot
+        - F12 - Master/Child Hierarchy
+        - Infrastructure
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Add any other context, mockups, or screenshots about the feature request
+      placeholder: Any additional information...

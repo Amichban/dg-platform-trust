@@ -1,0 +1,173 @@
+# DAMA-DMBOK Ontology
+# Data Management Body of Knowledge Framework
+# Version: 1.0.0
+
+metadata:
+  name: DAMA-DMBOK
+  version: "1.0.0"
+  description: Data Management Body of Knowledge framework for governance assessment
+
+dimensions:
+  - id: DATA_GOVERNANCE
+    name: Data Governance
+    description: Overall management of data availability, usability, integrity and security
+    weight: 1.5
+    questions:
+      - id: dg-1
+        text: Is there a formal data governance program in place?
+        weight: 1.5
+        maturity_indicators:
+          - level: 1
+            description: No formal governance program
+          - level: 2
+            description: Ad-hoc governance activities
+          - level: 3
+            description: Documented governance framework
+          - level: 4
+            description: Measured and monitored governance
+          - level: 5
+            description: Continuously optimized governance
+      - id: dg-2
+        text: Are data ownership roles clearly defined and assigned?
+        weight: 1.0
+      - id: dg-3
+        text: Is there a data governance council or steering committee?
+        weight: 1.0
+      - id: dg-4
+        text: Are data policies documented and communicated?
+        weight: 1.2
+      - id: dg-5
+        text: Is there a process for policy enforcement?
+        weight: 1.0
+
+  - id: DATA_QUALITY
+    name: Data Quality
+    description: Managing data to meet business requirements for accuracy and reliability
+    weight: 1.4
+    questions:
+      - id: dq-1
+        text: Are data quality dimensions defined (accuracy, completeness, etc.)?
+        weight: 1.5
+      - id: dq-2
+        text: Is there automated data quality monitoring?
+        weight: 1.2
+      - id: dq-3
+        text: Are there data quality dashboards and reporting?
+        weight: 1.0
+      - id: dq-4
+        text: Is there a process for data quality remediation?
+        weight: 1.0
+      - id: dq-5
+        text: Are data quality SLAs defined and tracked?
+        weight: 1.0
+
+  - id: DATA_ARCHITECTURE
+    name: Data Architecture
+    description: Defining data requirements and designing data structures
+    weight: 1.2
+    questions:
+      - id: da-1
+        text: Is there a documented enterprise data architecture?
+        weight: 1.2
+      - id: da-2
+        text: Are data models standardized across the organization?
+        weight: 1.0
+      - id: da-3
+        text: Is there an architecture governance process?
+        weight: 1.5
+      - id: da-4
+        text: Are technology standards defined for data platforms?
+        weight: 1.0
+
+  - id: METADATA_MANAGEMENT
+    name: Metadata Management
+    description: Managing data about data to enable understanding and governance
+    weight: 1.1
+    questions:
+      - id: mm-1
+        text: Is there a metadata repository or data catalog?
+        weight: 1.5
+      - id: mm-2
+        text: Is data lineage documented and maintained?
+        weight: 1.0
+      - id: mm-3
+        text: Is there a business glossary with defined terms?
+        weight: 1.2
+      - id: mm-4
+        text: Are metadata standards defined and enforced?
+        weight: 1.0
+
+  - id: DATA_SECURITY
+    name: Data Security
+    description: Ensuring data privacy and protection from unauthorized access
+    weight: 1.6
+    questions:
+      - id: ds-1
+        text: Is sensitive data classified and labeled?
+        weight: 2.0
+      - id: ds-2
+        text: Are access controls implemented based on data classification?
+        weight: 1.5
+      - id: ds-3
+        text: Is data encryption used for sensitive data at rest and in transit?
+        weight: 1.0
+      - id: ds-4
+        text: Is there audit logging for data access?
+        weight: 1.5
+      - id: ds-5
+        text: Are there data security incident response procedures?
+        weight: 1.0
+
+  - id: MASTER_REFERENCE_DATA
+    name: Master & Reference Data
+    description: Managing shared data to provide consistent reference across systems
+    weight: 1.0
+    questions:
+      - id: mr-1
+        text: Are master data domains identified and documented?
+        weight: 1.5
+      - id: mr-2
+        text: Is there a single source of truth for each master data domain?
+        weight: 1.0
+      - id: mr-3
+        text: Are there processes for master data creation and maintenance?
+        weight: 1.2
+      - id: mr-4
+        text: Is reference data managed centrally?
+        weight: 1.0
+
+  - id: DATA_STORAGE_OPERATIONS
+    name: Data Storage & Operations
+    description: Managing the design, implementation, and support of stored data
+    weight: 1.0
+    questions:
+      - id: so-1
+        text: Are data retention policies defined and implemented?
+        weight: 1.2
+      - id: so-2
+        text: Are backup and recovery procedures documented and tested?
+        weight: 1.0
+      - id: so-3
+        text: Is there a data archival strategy?
+        weight: 1.5
+      - id: so-4
+        text: Are storage performance metrics monitored?
+        weight: 1.0
+
+  - id: DATA_INTEGRATION
+    name: Data Integration
+    description: Managing the movement and consolidation of data
+    weight: 1.1
+    questions:
+      - id: di-1
+        text: Are data integration patterns standardized?
+        weight: 1.5
+      - id: di-2
+        text: Is there API management for data services?
+        weight: 1.0
+      - id: di-3
+        text: Are data flows documented and monitored?
+        weight: 1.2
+      - id: di-4
+        text: Is there error handling and recovery for data pipelines?
+        weight: 1.0

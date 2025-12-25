@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* SpecCraft Design System - Base Styles */
+@layer base {
+  :root {
+    /* Colors */
+    --color-sidebar: #000000;
+    --color-sidebar-hover: #1F1F1F;
+    --color-accent: #14B8A6;
+    --color-accent-hover: #2DD4BF;
+    --color-accent-active: #0D9488;
+
+    /* Semantic */
+    --color-panelist: #3B82F6;
+    --color-stakeholder: #8B5CF6;
+    --color-warning: #F97316;
+    --color-error: #EF4444;
+    --color-success: #22C55E;
+  }
+
+  * {
+    @apply border-gray-200;
+  }
+
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  /* Section Headers - Uppercase, tracked */
+  .section-header {
+    @apply text-[10px] font-light text-gray-500 uppercase tracking-widest;
+  }
+
+  /* Folder Labels */
+  .folder-label {
+    @apply text-[10px] font-light uppercase tracking-widest text-gray-600;
+  }
+
+  /* Body Title */
+  .body-title {
+    @apply text-[11px] font-medium text-gray-800;
+  }
+
+  /* Description Text */
+  .description-text {
+    @apply text-[9px] text-gray-400 italic;
+  }
+
+  /* Button Text */
+  .button-text {
+    @apply text-[9px] uppercase tracking-wider font-medium;
+  }
+
+  /* Metric Display */
+  .metric-large {
+    @apply text-2xl font-light;
+  }
+
+  /* Badge */
+  .badge {
+    @apply px-1.5 py-0.5 text-[9px] uppercase tracking-wider font-medium;
+  }
+
+  /* Monospace IDs */
+  .mono-id {
+    @apply text-[9px] font-mono text-gray-400;
+  }
+
+  /* Card - Sharp corners */
+  .card {
+    @apply border border-gray-200 bg-white shadow-none;
+  }
+
+  /* Sidebar item */
+  .sidebar-item {
+    @apply flex items-center gap-3 px-4 py-2 text-gray-400 hover:text-white hover:bg-gray-800 transition-colors duration-150;
+  }
+
+  .sidebar-item-active {
+    @apply text-white bg-gray-800 border-l-2 border-accent;
+  }
+}
+
+@layer utilities {
+  /* Focus ring for accessibility */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2;
+  }
+
+  /* Ghost reveal pattern */
+  .ghost-reveal {
+    @apply opacity-0 group-hover:opacity-100 transition-opacity duration-150;
+  }
+}

@@ -1,0 +1,102 @@
+# Maturity Levels Ontology
+# Defines the 5-level maturity model for governance assessment
+# Version: 1.0.0
+
+metadata:
+  name: Maturity Levels
+  version: "1.0.0"
+  description: Five-level maturity model for data governance assessment
+
+levels:
+  - id: 1
+    name: Initial
+    label: Ad-hoc
+    description: Processes are unpredictable, poorly controlled and reactive
+    score_range:
+      min: 0
+      max: 20
+    characteristics:
+      - No formal processes
+      - Success depends on individual effort
+      - Reactive approach to issues
+      - No documentation
+    indicators:
+      - Inconsistent data handling
+      - No defined ownership
+      - Manual, error-prone processes
+
+  - id: 2
+    name: Developing
+    label: Repeatable
+    description: Processes are planned and executed, but not standardized
+    score_range:
+      min: 21
+      max: 40
+    characteristics:
+      - Basic processes exist
+      - Some documentation
+      - Limited consistency
+      - Localized improvements
+    indicators:
+      - Basic data policies exist
+      - Some data stewards assigned
+      - Initial quality checks
+
+  - id: 3
+    name: Defined
+    label: Standardized
+    description: Processes are documented, standardized and integrated
+    score_range:
+      min: 41
+      max: 60
+    characteristics:
+      - Standardized processes
+      - Documented procedures
+      - Organizational adoption
+      - Training programs
+    indicators:
+      - Enterprise data standards
+      - Data governance council
+      - Regular quality assessments
+      - Documented data lineage
+
+  - id: 4
+    name: Managed
+    label: Quantified
+    description: Processes are measured and controlled using metrics
+    score_range:
+      min: 61
+      max: 80
+    characteristics:
+      - Quantitative objectives
+      - Performance metrics
+      - Statistical control
+      - Predictable results
+    indicators:
+      - Data quality dashboards
+      - SLA tracking
+      - Automated monitoring
+      - Issue tracking and resolution
+
+  - id: 5
+    name: Optimized
+    label: Continuous Improvement
+    description: Processes are continuously improved based on quantitative understanding
+    score_range:
+      min: 81
+      max: 100
+    characteristics:
+      - Continuous improvement
+      - Innovation focus
+      - Best practices adoption
+      - Industry leadership
+    indicators:
+      - Self-service analytics
+      - Proactive issue prevention
+      - Automated remediation
+      - Industry benchmarking
+
+scoring_rules:
+  aggregation: weighted_average
+  confidence_threshold: 0.7
+  minimum_responses: 3

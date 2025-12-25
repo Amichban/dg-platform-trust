@@ -1,0 +1,415 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+// ============================================
+// AUTHENTICATION & ACCESS MANAGEMENT (F1)
+// ============================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  emailVerified DateTime?
+  image         String?
+
+  // Multi-tenant relationship
+  tenantMemberships TenantMember[]
+
+  // Auth
+  accounts   Account[]
+  sessions   Session[]
+  magicLinks MagicLink[]
+
+  // Activity
+  assessmentResponses AssessmentResponse[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model MagicLink {
+  id        String    @id @default(cuid())
+  token     String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
+
+// Roles as defined in spec
+enum Role {
+  CONSULTAI_ADMIN // Platform admin
+  TENANT_ADMIN // Super User
+  GOVERNANCE_USER // Extended Super User
+  STAKEHOLDER_VIEW // Executive view
+  PANELIST // SME contributor
+  AUDITOR_VIEW // Read-only forensic
+}
+
+model TenantMember {
+  id       String @id @default(cuid())
+  userId   String
+  tenantId String
+  role     Role   @default(PANELIST)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, tenantId])
+  @@index([userId])
+  @@index([tenantId])
+}
+
+// ============================================
+// TENANT ONBOARDING (F2)
+// ============================================
+
+model Tenant {
+  id   String @id @default(cuid())
+  name String
+  slug String @unique
+
+  // Company profile
+  industry String?
+  size     String? // SME, Enterprise, etc.
+  region   String?
+
+  // Regulatory context
+  regulatoryFrameworks String[] // GDPR, HIPAA, SOX, etc.
+
+  // Maturity target
+  targetMaturityLevel Int? @default(3) // 1-5
+
+  // Onboarding status
+  onboardingCompleted Boolean @default(false)
+  onboardingStep      Int     @default(0)
+
+  // Relationships
+  members     TenantMember[]
+  documents   Document[]
+  assessments Assessment[]
+  evidences   Evidence[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+}
+
+model Document {
+  id       String @id @default(cuid())
+  tenantId String
+
+  name     String
+  type     DocumentType
+  category String? // Policy, Procedure, Framework, etc.
+  filePath String
+  fileSize Int
+  mimeType String
+
+  // For RAG
+  processed  Boolean @default(false)
+  chunkCount Int     @default(0)
+
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  chunks    DocumentChunk[]
+  evidences Evidence[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([type])
+}
+
+enum DocumentType {
+  POLICY
+  PROCEDURE
+  FRAMEWORK
+  AUDIT_REPORT
+  DATA_DICTIONARY
+  ORG_CHART
+  OTHER
+}
+
+// Vector storage for RAG
+model DocumentChunk {
+  id         String                    @id @default(cuid())
+  documentId String
+  content    String                    @db.Text
+  embedding  Unsupported("vector(1536)")?
+  metadata   Json?
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([documentId])
+}
+
+// ============================================
+// ASSESSMENT ENGINE (F3)
+// ============================================
+
+enum AssessmentStatus {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}
+
+enum AssessmentType {
+  FULL // All 8 DAMA dimensions
+  DIMENSION // Single dimension deep-dive
+  QUICK_CHECK // Rapid maturity snapshot
+}
+
+model Assessment {
+  id       String @id @default(cuid())
+  tenantId String
+
+  name   String
+  type   AssessmentType   @default(FULL)
+  status AssessmentStatus @default(DRAFT)
+
+  // Overall scores
+  overallScore    Float?
+  overallMaturity Int? // 1-5
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Child entities
+  dimensions DimensionScore[]
+  traces     SessionTrace[]
+  responses  AssessmentResponse[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  @@index([tenantId])
+  @@index([status])
+}
+
+// 8 DAMA-DMBOK Dimensions
+enum DamaDimension {
+  DATA_GOVERNANCE
+  DATA_QUALITY
+  DATA_ARCHITECTURE
+  METADATA_MANAGEMENT
+  DATA_SECURITY
+  MASTER_REFERENCE_DATA
+  DATA_STORAGE_OPERATIONS
+  DATA_INTEGRATION
+}
+
+model DimensionScore {
+  id           String        @id @default(cuid())
+  assessmentId String
+  dimension    DamaDimension
+
+  score         Float?
+  maturityLevel Int? // 1-5
+
+  // Evidence links
+  evidenceIds String[]
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  aurs       AUR[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([assessmentId, dimension])
+  @@index([assessmentId])
+}
+
+// Conversation responses from guided assessment
+model AssessmentResponse {
+  id           String @id @default(cuid())
+  assessmentId String
+
+  questionId   String // Reference to ontology question
+  dimension    DamaDimension
+  responseText String @db.Text
+
+  // Contributor info
+  respondentId String?
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  respondent User?      @relation(fields: [respondentId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([assessmentId])
+  @@index([dimension])
+}
+
+// ============================================
+// AUR TRACE ENGINE
+// ============================================
+
+model SessionTrace {
+  id           String @id @default(cuid())
+  assessmentId String
+
+  // Metadata
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  assessment Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  aurs       AUR[]
+
+  createdAt DateTime @default(now())
+
+  @@index([assessmentId])
+}
+
+enum AURStepType {
+  TENANT_CONTEXT_INIT
+  REGULATORY_PROFILE_SET
+  RESPONSE_COLLECTED
+  EVIDENCE_ATTACHED
+  DIMENSION_SCORING
+  GAP_ANALYSIS
+  CAPABILITY_MAPPING
+  PANELIST_AGGREGATION
+  CAPABILITY_THRESHOLD_EVAL
+}
+
+model AUR {
+  id               String  @id @default(cuid())
+  sessionTraceId   String
+  dimensionScoreId String?
+
+  stepType   AURStepType
+  input      Json // Input data for this reasoning step
+  output     Json // Output/result of this step
+  confidence Float? // 0-1 confidence score
+
+  // Evidence chain
+  evidenceIds String[]
+
+  // Hierarchy
+  parentStepId String?
+
+  sessionTrace   SessionTrace    @relation(fields: [sessionTraceId], references: [id], onDelete: Cascade)
+  dimensionScore DimensionScore? @relation(fields: [dimensionScoreId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([sessionTraceId])
+  @@index([stepType])
+  @@index([dimensionScoreId])
+}
+
+// Evidence store
+model Evidence {
+  id       String @id @default(cuid())
+  tenantId String
+
+  kind      EvidenceKind
+  sourceRef String // e.g., document ID, stakeholder ID, etc.
+  snippet   String       @db.Text
+  hash      String? // Content hash for deduplication
+
+  documentId String?
+  document   Document? @relation(fields: [documentId], references: [id])
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([kind])
+}
+
+enum EvidenceKind {
+  DOCUMENT
+  STAKEHOLDER_RESPONSE
+  SURVEY_ANSWER
+  SYSTEM_METRIC
+}
+
+// ============================================
+// ONTOLOGY VERSIONING
+// ============================================
+
+enum OntologyType {
+  DAMA_DMBOK
+  MATURITY_LEVELS
+  CAPABILITIES
+  INTERACTION
+  ASSESSMENT
+}
+
+model OntologyVersion {
+  id         String       @id @default(cuid())
+  type       OntologyType
+  version    String
+  contentRef String // Path or hash reference to ontology file
+
+  isActive Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@unique([type, version])
+  @@index([type, isActive])
+}
